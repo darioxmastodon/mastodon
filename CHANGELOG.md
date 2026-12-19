@@ -2,6 +2,101 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.7.10] - 2026-12-17
+
+### Security
+
+- Fix FEP-8b32 EdDSA proof bypass (high severity, [GHSA-g9cx-w6x4-9hmq](https://github.com/mastodon/mastodon/security/advisories/GHSA-g9cx-w6x4-9hmq))
+- Fix LDAP and PAM authentication bypassing security measures (high severity, [GHSA-32f6-v6fv-7vfh](https://github.com/mastodon/mastodon/security/advisories/GHSA-32f6-v6fv-7vfh))
+- Fix canonical email blocks not normalizing domain names (moderate severity, [GHSA-w3cq-4mh9-vh4c](https://github.com/mastodon/mastodon/security/advisories/GHSA-w3cq-4mh9-vh4c))
+
+### Fixed
+
+- Fix tag length limit preventing changes on already-known tags (#42393 by @ClearlyClaire)
+- Fix profile directory not returning a 404 when disabled (#42374 by @ClearlyClaire)
+
+## [4.7.9] - 2026-12-14
+
+### Security
+
+- Fix search index ingestion denial of service (#42329 and #42332 by @ClearlyClaire and @rixx)
+- Updated dependencies
+
+### Added
+
+- Add support for `revoked` and `expires` to FEP-521a keypairs (#42194 by @ClearlyClaire)
+
+## [4.7.8] - 2026-12-10
+
+### Security
+
+- Fix open redirect ([GHSA-38fc-4fgh-83hr](https://github.com/mastodon/mastodon/security/advisories/GHSA-38fc-4fgh-83hr), #42218 by @ClearlyClaire)
+- Update dependencies
+
+### Addded
+
+- Add vendored file for VCDI 2.0 JSON-LD context (#42144 by @ClearlyClaire)
+- Add forwarding of activities with FEP-8b32 Object Integrity Proofs (#41856 by @ClearlyClaire)
+
+### Fixed
+
+- Fix non-functional users being allowed to change quote interaction policies and revoke existing quotes (#42215 and #42231 by @ClearlyClaire and @RealThanhNguyxn)
+
+## [4.7.7] - 2026-12-02
+
+### Security
+
+- Fix LD-Signature verification bypass ([GHSA-5j82-r5fw-73xp](https://github.com/mastodon/mastodon/security/advisories/GHSA-5j82-r5fw-73xp))
+
+### Fixed
+
+- Fix REST API serving suspended user’s collections (#41869 by @oneiros)
+- Fix trend FASPs being notified of non-public posts (#41867 by @oneiros)
+- Fix remote profile fields being ignored when `attachment` is a single object (#41659 by @lazerg)
+
+## [4.7.6] - 2026-11-19
+
+### Security
+
+- Updated dependencies `ruby`, `puma`, `rails`, `sanitize`, `msgpack` and `omniauth`
+
+### Fixed
+
+- Fix missing `featuredCollections` definition to JSON-LD context (#41728 by @oneiros)
+- Fix improper use of translation strings in email notification unsubscription page (#41555 by @ClearlyClaire)
+- Fix missing dropdown label in admin audit log (#41301 by @e-nomem)
+
+## [4.7.5] - 2026-11-03
+
+### Security
+
+- Fix password authentication bypass for inactive accounts ([GHSA-3xjw-gv43-3w62](https://github.com/mastodon/mastodon/security/advisories/GHSA-3xjw-gv43-3w62))
+- Fix DoS through JSON-LD compaction (#41482 by @ClearlyClaire, [GHSA-cf49-73r7-rxj6](https://github.com/mastodon/mastodon/security/advisories/GHSA-cf49-73r7-rxj6))
+- Fix `Forwarded` header taking precedence over `X-Forwarded-For` (#41481 by @ClearlyClaire, [GHSA-qp4r-p842-mw5c](https://github.com/mastodon/mastodon/security/advisories/GHSA-qp4r-p842-mw5c))
+  - If your reverse-proxy setup uses `Forwarded` instead of `X-Forwarded-For`, please make sure it ignores user-provided `X-Forwarded-For` headers.
+  - If you are using our provided `nginx.conf`, please consider updating it.
+- Updated dependencies, in particular to address security advisories in `addressable`, `loofah`, `rack`, and `rails-html-sanitizer`
+
+### Changed
+
+- Change invites use counts to not decrease if an invited user deletes their account (#41458 by @ClearlyClaire)
+
+## [4.7.4] - 2026-10-29
+
+### Security
+
+- Fix insufficient ActivityPub identifier verification ([GHSA-288h-6j8h-6x5j](https://github.com/mastodon/mastodon/security/advisories/GHSA-288h-6j8h-6x5j))
+- Added security challenge e-mail to users that try to log in after long period of inactivity (#40745 by @jhbabon)
+- Updated dependencies, in particular to address security advisories in Ruby, NodeJS, `excon`, `css_parser`, `pghero`, and `sanitize`
+
+### Fixed
+
+- Fix inefficiency in some hashtag timeline queries (#41132 by @hugogameiro)
+- Fix minor inefficiency in timeline deliveries (#41079 by @isidzukuri)
+- Fix account timeline with `exclude_direct` also excluding followers-only posts for non-followed users (#41019 by @ClearlyClaire)
+- Fix error in `dev:populate_sample_data` task (#40995 and #41051 by @isidzukuri and @mjankowski)
+- Fix local collection item revocation not being properly federated (#40930 by @oneiros)
+
 ## [4.7.3] - 2026-10-01
 
 ### Security

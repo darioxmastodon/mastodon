@@ -393,10 +393,11 @@ class ActivityPub::ProcessAccountService < BaseService
         value = value['id']
 
         # Key is contained within the actor document, no need to fetch anything else
-        next { type: :rsa, public_key: key, uri: value } if value.split('#').first == @account.uri
+        next { type: :rsa, public_key: key, uri: value, expires_at: nil, revoked: false } if value.split('#').first == @account.uri
       end
 
       key_id = value
+      next if non_matching_uri_hosts?(@account.uri, key_id)
 
       # Key is fetched without ID validation because of a GoToSocial bug
       value = fetch_resource_without_id_validation(key_id)
@@ -405,12 +406,12 @@ class ActivityPub::ProcessAccountService < BaseService
       # Special handling for GoToSocial which returns the whole actor for the key ID
       value = first_of_value(value['publicKey']) if value.is_a?(Hash) && value.key?('publicKey')
 
-      next unless value['owner'] == @account.uri
+      next unless value.present? && value['owner'] == @account.uri
 
       key = value['publicKeyPem']
       next if key.nil?
 
-      { type: :rsa, public_key: key, uri: key_id }
+      { type: :rsa, public_key: key, uri: key_id, expires_at: nil, revoked: false }
     end
   end
 
@@ -424,22 +425,29 @@ class ActivityPub::ProcessAccountService < BaseService
         key_type, key = key_from_multikey(value['publicKeyMultibase'])
         next if key_type.nil?
 
+        expires_at = value['expires'].presence
+        revoked = value['revoked'].present?
+
         value = value['id']
 
         # Key is contained within the actor document, no need to fetch anything else
-        next { type: key_type, public_key: key, uri: value } if value.split('#').first == @account.uri
+        next { type: key_type, public_key: key, uri: value, expires_at:, revoked: } if value.split('#').first == @account.uri
       end
 
       key_id = value
+      next if non_matching_uri_hosts?(@account.uri, key_id)
 
-      value = fetch_resource(key_id, true)
+      value = fetch_resource(key_id)
 
-      next unless value['type'] == 'Multikey' && value['controller'] == @account.uri
+      next unless value.present? && value['type'] == 'Multikey' && value['controller'] == @account.uri
 
       key_type, key = key_from_multikey(value['publicKeyMultibase'])
       next if key_type.nil? || key.nil?
 
-      { type: key_type, public_key: key, uri: key_id }
+      expires_at = value['expires'].presence
+      revoked = value['revoked'].present?
+
+      { type: key_type, public_key: key, uri: key_id, expires_at:, revoked: }
     end
   end
 
@@ -462,10 +470,8 @@ class ActivityPub::ProcessAccountService < BaseService
   end
 
   def property_values
-    return unless @json['attachment'].is_a?(Array)
-
     as_array(@json['attachment'])
-      .select { |attachment| attachment['type'] == 'PropertyValue' }
+      .select { |attachment| attachment.is_a?(Hash) && attachment['type'] == 'PropertyValue' }
       .take(MAX_PROFILE_FIELDS)
       .map { |attachment| attachment.slice('name', 'value') }
   end
